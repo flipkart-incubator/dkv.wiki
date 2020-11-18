@@ -1,5 +1,6 @@
 Table Of Contents
 * [[Running dkv]]
-* [[Features]]
+* [[Motivation, Features]]
+* [[Data, Design Principles]]
 * [[Design]]
 * [[Runtime guaranties]]
