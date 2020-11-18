@@ -9,3 +9,6 @@ Data durability was a big concern in these solutions and all of them fell short 
 This talk on [ZippyDB](https://www.youtube.com/watch?v=DfiN7pG0D0k&feature=youtu.be) provided sound ideas to build our own KV store (with replica placement, tunable consistency in reads) and "verticals" on it like a Queue. Some of these verticals are actually the Data structures we all love Redis for but often regret that it is not a durable distributed data store.
 
 We chose [Golang](https://golang.org/) for the runtime. The choice of Golang was fairly straightforward - easy to embed RocksDB, ease of deployment and ready availability of Raft consensus implementation in [etcd](https://etcd.io/) - the Raft implementation we intended to use.
+
+### Flipkart needs on dkv
+This draft document captures the Flipkart needs on dkv. Also has a basic analysis of available systems that meet some of the identified requirements while identifying choices for dkv [Draft - dkv Requirements](https://docs.google.com/document/d/1MptfRXOaImoZXHdP88Xn4ondNVE1lHxg0IUacpZN2Vs/edit?usp=sharing)
