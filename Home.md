@@ -5,4 +5,5 @@ A fast & scalable distributed KV store built to suit different data consistency,
 
 Provides the following list of features:
 
-* Multi-DC deplioyment
+* Multi-DC deployment - supports deploying a cluster across multiple data centres, replicating data across nodes using [Raft](https://raft.github.io/) consensus
+* Tunable consistency for Data reads - Linearizable, Sequential, Eventual
