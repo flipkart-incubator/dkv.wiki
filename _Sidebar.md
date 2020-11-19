@@ -4,3 +4,4 @@ Table Of Contents
 * [[Data, Design Principles]]
 * [[Design]]
 * [[Runtime guarantees]]
+* [[Benchmarks]]
