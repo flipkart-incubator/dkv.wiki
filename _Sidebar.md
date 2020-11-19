@@ -3,4 +3,4 @@ Table Of Contents
 * [[Motivation, Needs]]
 * [[Data, Design Principles]]
 * [[Design]]
-* [[Runtime guaranties]]
+* [[Runtime guarantees]]
