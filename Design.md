@@ -11,6 +11,6 @@ dkv is designed with following principles, capabilities:
 
 ### Data flow design for Put, Get requests
 
-<img src="https://github.com/flipkart-incubator/dkv/raw/master/docs/design.png">
+The below diagram depicts a cluster setup across 2 DCs simulating 3 availability zones that supports Linearizable, Sequential consistent reads . Also demonstrates data replication within a DC using the CDC(Change Data Capture) mechanism to support scaling of data reads offering Eventual consistency.
 
-The above diagram depicts a cluster setup across 2 DCs simulating 3 availability zones that supports Linearizable, Sequential consistent reads . Also demonstrates data replication within a DC using the CDC(Change Data Capture) mechanism to support scaling of data reads offering Eventual consistency.
+<img src="https://github.com/flipkart-incubator/dkv/raw/master/docs/design.png">
