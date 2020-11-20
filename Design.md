@@ -1,7 +1,7 @@
 dkv is designed with following principles, capabilities:
 
 * Ability to distribute copies of data across cluster members. This data distribution is for two primary purposes:
-    * Improve data durability guarantees by having multiple copies of data, made consistent using consensus protocols.
+    * Improve data durability guarantees by having multiple copies of data, made consistent using consensus protocols. dkv uses [Raft](https://raft.github.io/) via the [Nexus](https://github.com/flipkart-incubator/nexus) project for data replication across DCs.
     * Scale read throughout of data by replicating to multiple Follower(s)(typically across DCs) that are used for reads or promoted to Leader, and Slave(s) used primarily to serve reads. 
 * A simplified runtime that combines into a single OS process concerns like Service interface, storage, replication mechanism (using distributed consensus).
 * Ability to incrementally add additional features like Sharding, Data Structures - e.g. queues, as the system evolves.
