@@ -19,14 +19,13 @@ dkv has the following dependencies:
 ### Building RocksDB
 - Ensure [HomeBrew](https://brew.sh/) is installed
 - brew install gcc49
-- brew install rocksdb
-- Install [ZStd](https://github.com/facebook/zstd)
-- Execute this command:
+- brew install zstd
+- Install rocksdb v6.5.3
 
 ```bash
-CGO_CFLAGS="-I/usr/local/Cellar/rocksdb/6.1.2/include" \
-CGO_LDFLAGS="-L/usr/local/Cellar/rocksdb/6.1.2 -lrocksdb -lstdc++ -lm -lz -lbz2 -lsnappy -llz4 -lzstd" \
-go get github.com/tecbot/gorocksdb
+wget https://raw.githubusercontent.com/Homebrew/homebrew-core/08d9fffc81b18935fac33af0e69cb277eae93da3/Formula/rocksdb.rb
+brew style --fix rocksdb.rb
+brew install -s rocksdb.rb
 ```
 
 ### Building DKV
