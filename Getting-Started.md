@@ -24,4 +24,6 @@ Let's launch a single dkv node so that our application can connect to it.
 
 - **Step 3**: Operate on dkv node.
 
+### Using Envoy to dynamically update Cluster
 
+[DKV Envoy Sidecar](https://docs.google.com/document/d/1grSRoe547OdisFjZOQQGZXrTAydxILbqHW-W-9haneI/edit?usp=sharing)
