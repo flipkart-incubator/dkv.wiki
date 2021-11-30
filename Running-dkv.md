@@ -20,9 +20,14 @@ dkv has the following dependencies:
 - Ensure [HomeBrew](https://brew.sh/) is installed
 - brew install gcc49
 - brew install zstd
-- brew install rocksdb
+- brew install rocksdb@6.22.1
 
-   ~~wget https://raw.githubusercontent.com/Homebrew/homebrew-core/08d9fffc81b18935fac33af0e69cb277eae93da3/Formula/rocksdb.rb  && brew style --fix rocksdb.rb && brew install -s rocksdb.rb~~
+```
+wget https://raw.githubusercontent.com/Homebrew/homebrew-core/de2078f76d2963b3831c608c682c15b6776ef227/Formula/rocksdb.rb
+brew style --fix rocksdb.rb
+brew install -s rocksdb.rb
+```
+
 
 
 ### Building DKV
@@ -35,7 +40,7 @@ $ cd dkv
 $ make build
 ```
 
-If you want to build for other platform, set `GOOS`, `GOARCH` environment variables. For example, build for macOS like following:
+If you want to build for other platform, set `GOOS`, `GOARCH` environment variables. For example, build on macOS for linux run the following:
 
 ```bash
 $ make GOOS=linux build
