@@ -18,7 +18,7 @@ dkv has the following dependencies:
 
 ### Building RocksDB
 - Ensure [HomeBrew](https://brew.sh/) is installed
-- brew install gcc49
+- brew install gcc
 - brew install zstd
 - brew install rocksdb@6.22.1
 
