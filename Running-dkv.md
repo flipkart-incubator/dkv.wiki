@@ -33,8 +33,6 @@ brew install -s rocksdb.rb
 ### Building DKV
 
 ```bash
-$ mkdir -p ${GOPATH}/src/github.com/flipkart-incubator
-$ cd ${GOPATH}/src/github.com/flipkart-incubator
 $ git clone https://github.com/flipkart-incubator/dkv
 $ cd dkv
 $ make build
@@ -58,10 +56,10 @@ Once DKV is built, the `<PROJECT_ROOT>/bin` folder should contain the following 
 A single DKV instance can be launched using the following command:
 
 ```bash
-$ ./bin/dkvsrv \
-    -db-folder <folder_name> \
-    -listen-addr <host:port> \
-    -db-engine <rocksdb|badger>
+$ ./bin/dkvsrv --config dkvsrv.yaml \
+    --db-folder <folder_name> \
+    --listen-addr <host:port> \
+    --db-engine <rocksdb|badger>
 ```
 
 ```bash
@@ -71,7 +69,7 @@ $ ./bin/dkvctl -dkvAddr <host:port> -get <key>
 
 Example session:
 ```bash
-$ ./bin/dkvsrv -db-folder /tmp/db -listen-addr 127.0.0.1:8080 -db-engine rocksdb
+$ ./bin/dkvsrv --config dkvsrv.yaml --db-folder /tmp/db  -db-engine rocksdb
 $ ./bin/dkvctl -dkvAddr 127.0.0.1:8080 -set foo bar
 $ ./bin/dkvctl -dkvAddr 127.0.0.1:8080 -get foo
 bar
@@ -101,12 +99,12 @@ not *linearizable*. In the future, these APIs will be enhanced to support linear
 Assuming you have 3 availability zones, run the following 3 commands one in every zone
 in order to setup these instances for synchronous replication.
 ```bash
-$ ./bin/dkvsrv \
-    -db-folder <folder_path> \
-    -listen-addr <host:port> \
-    -role master \
-    -nexus-node-url http://<host:port> \ #optional when running on separete nodes.
-    -nexus-cluster-url <cluster_url>
+$ ./bin/dkvsrv --config dkvsrv.yaml \
+    --db-folder <folder_path> \
+    --listen-addr <host:port> \
+    --role master \
+    --nexus-node-url http://<host:port> \ #optional when running on separete nodes.
+    --nexus-cluster-url <cluster_url>
 ```
 
 All these 3 DKV instances form a database cluster each listening on separate ports for
@@ -132,43 +130,43 @@ Example session on local machine:
 
 Launch Node 1:
 ```bash
-$ ./bin/dkvsrv \
-    -db-folder /tmp/dkvsrv/n1 \
-    -listen-addr 127.0.0.1:9081 \
-    -role master \
-    -nexus-node-url http://127.0.0.1:9021 \
-    -nexus-cluster-url "http://127.0.0.1:9021,http://127.0.0.1:9022,http://127.0.0.1:9023"
+$ ./bin/dkvsrv --config dkvsrv.yaml \
+    --db-folder /tmp/dkvsrv/n1 \
+    --listen-addr 127.0.0.1:9081 \
+    --role master \
+    --nexus-node-url http://127.0.0.1:9021 \
+    --nexus-cluster-url "http://127.0.0.1:9021,http://127.0.0.1:9022,http://127.0.0.1:9023"
 ```
 
 Launch Node 2:
 ```bash
-$ ./bin/dkvsrv \
-    -db-folder /tmp/dkvsrv/n2 \
-    -listen-addr 127.0.0.1:9082 \
-    -role master \
-    -nexus-node-url http://127.0.0.1:9022 \
-    -nexus-cluster-url "http://127.0.0.1:9021,http://127.0.0.1:9022,http://127.0.0.1:9023"
+$ ./bin/dkvsrv --config dkvsrv.yaml \
+    --db-folder /tmp/dkvsrv/n2 \
+    --listen-addr 127.0.0.1:9082 \
+    --role master \
+    --nexus-node-url http://127.0.0.1:9022 \
+    --nexus-cluster-url "http://127.0.0.1:9021,http://127.0.0.1:9022,http://127.0.0.1:9023"
 ```
 
 Launch Node 3:
 ```bash
-$ ./bin/dkvsrv \
-    -db-folder /tmp/dkvsrv/n3 \
-    -listen-addr 127.0.0.1:9083 \
-    -role master \
-    -nexus-node-url http://127.0.0.1:9023 \
-    -nexus-cluster-url "http://127.0.0.1:9021,http://127.0.0.1:9022,http://127.0.0.1:9023"
+$ ./bin/dkvsrv --config dkvsrv.yaml \
+    --db-folder /tmp/dkvsrv/n3 \
+    --listen-addr 127.0.0.1:9083 \
+    --role master \
+    --nexus-node-url http://127.0.0.1:9023 \
+    --nexus-cluster-url "http://127.0.0.1:9021,http://127.0.0.1:9022,http://127.0.0.1:9023"
 ```
 
 Add a fourth node to the above 3 node cluster:
 ```bash
-$ ./bin/dkvsrv \
-    -db-folder /tmp/dkvsrv/n4 \
-    -listen-addr 127.0.0.1:9084 \
-    -role master \
-    -nexus-node-url http://127.0.0.1:9024 \
-    -nexus-cluster-url "http://127.0.0.1:9021,http://127.0.0.1:9022,http://127.0.0.1:9023" \
-    -nexusJoin
+$ ./bin/dkvsrv --config dkvsrv.yaml \
+    --db-folder /tmp/dkvsrv/n4 \
+    --listen-addr 127.0.0.1:9084 \
+    --role master \
+    --nexus-node-url http://127.0.0.1:9024 \
+    --nexus-cluster-url "http://127.0.0.1:9021,http://127.0.0.1:9022,http://127.0.0.1:9023" \
+    --nexusJoin
 ```
 
 Add this node to the existing 3 node cluster:
@@ -194,20 +192,20 @@ of reads far exceed the number of writes.
 
 First launch the DKV master node using the RocksDB engine with this command:
 ```bash
-$ ./bin/dkvsrv \
-    -db-folder <folder_name> \
-    -listen-addr <host:port> \
-    -role master
+$ ./bin/dkvsrv --config dkvsrv.yaml \
+    --db-folder <folder_name> \
+    --listen-addr <host:port> \
+    --role master
 ```
 
 Then launch the DKV slave node using either RocksDB or Badger engine with this command:
 ```bash
-$ ./bin/dkvsrv \
-    -db-folder <folder_name> \
-    -listen-addr <host:port> \
-    -db-engine <rocksdb|badger> \
-    -role slave \
-    -repl-master-addr <dkv_master_listen_addr>
+$ ./bin/dkvsrv --config dkvsrv.yaml \
+    --db-folder <folder_name> \
+    --listen-addr <host:port> \
+    --db-engine <rocksdb|badger> \
+    --role slave \
+    --repl-master-addr <dkv_master_listen_addr>
 ```
 
 
@@ -226,12 +224,12 @@ where the entire dataset is stored in RAM without any writes to disk whatsoever.
 This can be achieved by using the `-dbDiskless` option during launch as shown here.
 
 ```bash
-$ ./bin/dkvsrv \
-    -diskless \
-    -listen-addr <host:port> \
-    -db-engine badger \
-    -role slave \
-    -repl-master-addr <dkv_master_listen_addr>
+$ ./bin/dkvsrv --config dkvsrv.yaml \
+    --diskless \
+    --listen-addr <host:port> \
+    --db-engine badger \
+    --role slave \
+    --repl-master-addr <dkv_master_listen_addr>
 ```
 
 This mode may provide better performance for reads and is also useful for deployments
