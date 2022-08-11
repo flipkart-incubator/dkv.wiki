@@ -2,9 +2,9 @@
 Follow these instructions to launch a DKV container using the Dockerfile included.
 
 ```bash
-$ curl -fsSL https://raw.githubusercontent.com/flipkart-incubator/dkv/master/Dockerfile | docker build -t dkv/dkv-deb9-amd64 -f - .
-$ docker run -it dkv/dkv-deb9-amd64:latest dkvsrv --help
-$ docker run -it -v `pwd`:/config dkv/dkv-deb9-amd64:latest  dkvsrv --config /config/dkvsrv.yaml
+$ curl -fsSL https://raw.githubusercontent.com/flipkart-incubator/dkv/master/Dockerfile | docker build -t dkv -f - .
+$ docker run -it dkv:latest dkvsrv --help
+$ docker run -it -v `pwd`:/config dkv:latest  dkvsrv --config /config/dkvsrv.yaml
 
 ```
 
