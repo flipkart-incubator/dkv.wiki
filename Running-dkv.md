@@ -236,3 +236,12 @@ $ ./bin/dkvsrv --config dkvsrv.yaml \
 
 This mode may provide better performance for reads and is also useful for deployments
 that are cache-like having optional durability requirements.
+
+## Testing
+
+The automated test-suite can be run using the following command
+
+```bash
+$ make test
+```
+ 
