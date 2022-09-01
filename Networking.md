@@ -1,6 +1,12 @@
 ## Cluster Discovery
 
+Each DKV node pushes its nodeInfo & status updates periodically to a metadata database (hereby would be called as discovery server [DS]). This allows the DS to have a complete view of the cluster. A simple representation of this would be
 
+![image](https://user-images.githubusercontent.com/709368/187952517-adf82b3d-dcd6-4d62-bfcd-79bbe6cfa9f4.png)
+
+When the cluster has more number of nodes both masters and replicas it would be something like this.
+
+![image](https://user-images.githubusercontent.com/709368/187951944-c20df64e-6938-4f41-8d7d-d721d67cd915.png)
 
 ## Traffic Routing
 
