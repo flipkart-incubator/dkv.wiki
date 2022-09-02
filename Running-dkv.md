@@ -1,4 +1,4 @@
-## Launching the DKV server in standalone mode
+## Launching DKV in standalone mode
 
 DKV can be run in a single standalone mode. 
 
@@ -42,7 +42,18 @@ $ ./bin/dkvctl -a 127.0.0.1:8080 -iter "*"
 hello => world
 ```
 
-## Launching the DKV server for synchronous replication
+The Java Client is available via [clojars](https://clojars.org/com.flipkart.dkv/dkv-client)
+
+```xml
+<dependency>
+  <groupId>com.flipkart.dkv</groupId>
+  <artifactId>dkv-client</artifactId>
+  <version>${version}</version>
+</dependency>
+```
+
+
+## Launching DKV cluster with consensus based replication
 
 This launch configuration allows for synchronously replicating changes to DKV keyspace
 on multiple instances spread across independently failing regions or availability
@@ -67,7 +78,8 @@ $ ./bin/dkvsrv --config dkvsrv.yaml \
     --db-folder <folder_path> \
     --listen-addr <host:port> \
     --role master \
-    --nexus-node-url http://<host:port> \ #optional when running on separete nodes.
+    --disable-discovery-client=true \     # a simplified setup flag for running on local 
+    --nexus-node-url http://<host:port> \ # optional (autodetected) when running on separate IPs.
     --nexus-cluster-url <cluster_url>
 ```
 
@@ -98,6 +110,7 @@ $ ./bin/dkvsrv --config dkvsrv.yaml \
     --db-folder /tmp/dkvsrv/n1 \
     --listen-addr 127.0.0.1:9081 \
     --role master \
+    --disable-discovery-client=true \
     --nexus-node-url http://127.0.0.1:9021 \
     --nexus-cluster-url "http://127.0.0.1:9021,http://127.0.0.1:9022,http://127.0.0.1:9023"
 ```
@@ -108,6 +121,7 @@ $ ./bin/dkvsrv --config dkvsrv.yaml \
     --db-folder /tmp/dkvsrv/n2 \
     --listen-addr 127.0.0.1:9082 \
     --role master \
+    --disable-discovery-client=true \
     --nexus-node-url http://127.0.0.1:9022 \
     --nexus-cluster-url "http://127.0.0.1:9021,http://127.0.0.1:9022,http://127.0.0.1:9023"
 ```
@@ -118,6 +132,7 @@ $ ./bin/dkvsrv --config dkvsrv.yaml \
     --db-folder /tmp/dkvsrv/n3 \
     --listen-addr 127.0.0.1:9083 \
     --role master \
+    --disable-discovery-client=true \
     --nexus-node-url http://127.0.0.1:9023 \
     --nexus-cluster-url "http://127.0.0.1:9021,http://127.0.0.1:9022,http://127.0.0.1:9023"
 ```
@@ -140,9 +155,10 @@ $ ./bin/dkvsrv --config dkvsrv.yaml \
     --db-folder /tmp/dkvsrv/n4 \
     --listen-addr 127.0.0.1:9084 \
     --role master \
+    --disable-discovery-client=true \
     --nexus-node-url http://127.0.0.1:9024 \
     --nexus-cluster-url "http://127.0.0.1:9021,http://127.0.0.1:9022,http://127.0.0.1:9023" \
-    --nexusJoin
+    --nexus-join
 ```
 
 Add this node to the existing 3 node cluster:
@@ -150,17 +166,17 @@ Add this node to the existing 3 node cluster:
 $ ./bin/dkvctl -dkvAddr 127.0.0.1:9081 -addNode "http://127.0.0.1:9024"
 ```
 
-### Launching the DKV server for asynchronous replication
+### Launching DKV cluster with asynchronous replication
 
 This launch configuration allows for DKV instances to be started either as a master
-node or a slave node. All mutations are permitted only on the master node while
-one or more slave nodes asynchronously replicate the changes received from master
+nodes (consensus) or a replica node. All mutations are permitted only on the master nodes while
+one or more replica nodes asynchronously replicate the changes received from master
 and make them available for reads. In other words, no keyspace mutations are
-permitted on the slave nodes, except by the replication stream received from
+permitted on the replica nodes, except by the replication stream received from
 master node.
 
 The built-in replication mechanism guarantees _sequential consistency_ for reads
-executed from the slave nodes. Moreover, all slave nodes will eventually converge
+executed from the replica nodes. Moreover, all replica nodes will eventually converge
 to an identical state which is often referred to as _strong eventual consistency_.
 
 Such a configuration is typically deployed on applications where the typical number
@@ -172,7 +188,7 @@ autodiscover the available masters and choose any of them. This is done using th
 discovery service which keep tracks of the entire cluster at any point in time.
 
 
-First lets lauch the discover nodes
+First lets lauch the discovery-service nodes
 ```bash
 $ ./bin/dkvsrv --config dkvsrv.yaml \
     --db-folder <folder_name> \
@@ -180,7 +196,7 @@ $ ./bin/dkvsrv --config dkvsrv.yaml \
     --role discovery
 ```
 
-Then launch the DKV master node using the RocksDB engine with this command:
+Then launch the one or more DKV master node using the RocksDB engine with this command:
 ```bash
 $ ./bin/dkvsrv --config dkvsrv.yaml \
     --db-folder <folder_name> \
@@ -194,20 +210,18 @@ $ ./bin/dkvsrv --config dkvsrv.yaml \
     --db-folder <folder_name> \
     --listen-addr <host:port> \
     --db-engine <rocksdb|badger> \
-    --role slave \
-    --repl-master-addr <dkv_master_listen_addr>
+    --role slave 
 ```
-
-
+The slave would auto discover the masters based on the `vBucket` / `database` identifiers.
 Subsequently, any mutations performed on the master node's keyspace using `dkvctl`
-will be applied automatically onto the slave node's keyspace. By default, a given
-slave node polls for changes from its master node once every _5 seconds_. This can
-be changed through the `replPollInterval` flag while launching the slave node.
+will be applied automatically onto the replica node's keyspace. By default, a given
+replica node polls for changes from its master node once every _5 seconds_. This can
+be changed through the `repl-poll-interval` config parameter.
 
-Note that only **rocksdb** engine is supported on the DKV master node while the slave
+Note that only **rocksdb** engine is supported on the DKV master node while the replicas
 node can be launched with either *rocksdb* or *badger* storage engines.
 
-#### In memory mode for Badger based slaves
+#### InMemory mode for Badger based slaves
 
 For slave nodes using the Badger storage engine, we also support an in-memory mode
 where the entire dataset is stored in RAM without any writes to disk whatsoever.
@@ -218,8 +232,7 @@ $ ./bin/dkvsrv --config dkvsrv.yaml \
     --diskless \
     --listen-addr <host:port> \
     --db-engine badger \
-    --role slave \
-    --repl-master-addr <dkv_master_listen_addr>
+    --role slave 
 ```
 
 This mode may provide better performance for reads and is also useful for deployments
