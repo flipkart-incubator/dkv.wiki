@@ -12,7 +12,8 @@ When the cluster has more number of nodes both masters and replicas it would be 
 
 For dynamic cluster change without affecting the clients, we propose that all connections to the dkv cluster be routed via envoy. The cluster changes would be polled from the discovery server and published via an envoy control plane (codename : dkvoy). Here is a sample topology using envoy.
 
-![image](https://user-images.githubusercontent.com/709368/187949164-f216fb41-a92c-4187-8138-7085a407c0cf.png)
+![image](https://user-images.githubusercontent.com/709368/188067430-2ae644bd-e630-4018-aabb-03f8a624ed1a.png)
+
 
 ### Configuring `dkvoy`
 
