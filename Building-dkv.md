@@ -1,5 +1,6 @@
-## DKV on Docker
-Follow these instructions to launch a DKV container using the Dockerfile included.
+## Building DKV Docker Image
+
+Follow these instructions to build a DKV container using the Dockerfile included.
 
 ```bash
 $ curl -fsSL https://raw.githubusercontent.com/flipkart-incubator/dkv/master/Dockerfile | docker build -t dkv -f - .
