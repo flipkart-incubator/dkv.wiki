@@ -1,5 +1,6 @@
 Table Of Contents
 * [[Running dkv]]
+* [[Networking]]
 * [[Motivation, Needs]]
 * [[Data, Design Principles]]
 * [[Design]]
