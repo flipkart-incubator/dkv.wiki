@@ -7,45 +7,7 @@ $ docker run -it dkv:latest dkvsrv --help
 $ docker run -it -v `pwd`:/config dkv:latest  dkvsrv --config /config/dkvsrv.yaml
 
 ```
-
-## Building DKV on Mac OSX
-dkv has the following dependencies:
-
-### Dependencies
-- Go version 1.13+
-- [RocksDB](https://github.com/facebook/rocksdb) v6.22.1 as a storage engine
-- [GoRocksDB](https://github.com/tecbot/gorocksdb) provides the CGo bindings with RocksDB
-- [Badger](https://github.com/dgraph-io/badger) v1.6 as a storage engine
-- [Nexus](https://github.com/flipkart-incubator/nexus) for sync replication over [Raft](https://raft.github.io/) consensus
-
-### Building RocksDB
-- Ensure [HomeBrew](https://brew.sh/) is installed
-- brew install gcc
-- brew install zstd
-- brew install rocksdb@6.22.1
-
-```
-wget https://raw.githubusercontent.com/Homebrew/homebrew-core/de2078f76d2963b3831c608c682c15b6776ef227/Formula/rocksdb.rb
-brew style --fix rocksdb.rb
-brew install -s rocksdb.rb
-```
-
-
-
-### Building DKV
-
-```bash
-$ git clone https://github.com/flipkart-incubator/dkv
-$ cd dkv
-$ make build
-```
-
-If you want to build for other platform, set `GOOS`, `GOARCH` environment variables. For example, build on macOS for linux run the following:
-
-```bash
-$ make GOOS=linux build
-```
-
+ 
 ## Running
 
 Once DKV is built, the `<PROJECT_ROOT>/bin` folder should contain the following binaries:
