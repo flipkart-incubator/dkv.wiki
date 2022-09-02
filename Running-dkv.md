@@ -182,11 +182,14 @@ to an identical state which is often referred to as _strong eventual consistency
 Such a configuration is typically deployed on applications where the typical number
 of reads far exceed the number of writes.
 
+![image](https://user-images.githubusercontent.com/709368/188148788-211e201f-080f-4374-a068-4ca5c77912af.png)
+
 However for this topology to be fault tolerant and continue to run even when a master 
 node becomes unreachable, we run a quorm of master, and then allow the slaves to 
 autodiscover the available masters and choose any of them. This is done using the 
 discovery service which keep tracks of the entire cluster at any point in time.
 
+![auto-switchover](https://user-images.githubusercontent.com/709368/188150087-9055c5aa-4177-4057-b58e-33ddba973de7.gif)
 
 First lets lauch the discovery-service nodes
 ```bash
