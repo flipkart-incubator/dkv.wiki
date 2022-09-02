@@ -1,51 +1,48 @@
-## DKV on Docker
-Follow these instructions to launch a DKV container using the Dockerfile included.
+## Launching the DKV server in standalone mode
 
-```bash
-$ curl -fsSL https://raw.githubusercontent.com/flipkart-incubator/dkv/master/Dockerfile | docker build -t dkv -f - .
-$ docker run -it dkv:latest dkvsrv --help
-$ docker run -it -v `pwd`:/config dkv:latest  dkvsrv --config /config/dkvsrv.yaml
-
-```
- 
-## Running
+DKV can be run in a single standalone mode. 
 
 Once DKV is built, the `<PROJECT_ROOT>/bin` folder should contain the following binaries:
 - `dkvsrv` - DKV server program
 - `dkvctl` - DKV client program
-- `dkvbench` - DKV benchmarking program
 
-### Launching the DKV server in standalone mode
+In case of running from docker, the docker image has the same set of binaries in its working path.
+
 
 A single DKV instance can be launched using the following command:
 
 ```bash
-$ ./bin/dkvsrv --config dkvsrv.yaml \
-    --db-folder <folder_name> \
-    --listen-addr <host:port> \
-    --db-engine <rocksdb|badger>
+$ ./bin/dkvsrv --config dkvsrv.yaml --db-folder <folder_name> --listen-addr <host:port> 
 ```
 
+All config parameters can be configured in `dkvsrv.yaml`, and be specifically overriden using commandline arguments.
+
+
+While using the docker, the single instance can be launched by the following command:
+
+
 ```bash
-$ ./bin/dkvctl -dkvAddr <host:port> -set <key> <value>
-$ ./bin/dkvctl -dkvAddr <host:port> -get <key>
+$ docker run -it -p 8080:8080  -v `pwd`:/config dkv:latest  dkvsrv --config /config/dkvsrv.yaml
 ```
 
-Example session:
+Any operations can now be done using the dkvctl cli, or using any of the the clients.  An example session would look like this:
+
 ```bash
-$ ./bin/dkvsrv --config dkvsrv.yaml --db-folder /tmp/db  -db-engine rocksdb
-$ ./bin/dkvctl -dkvAddr 127.0.0.1:8080 -set foo bar
-$ ./bin/dkvctl -dkvAddr 127.0.0.1:8080 -get foo
+$ ./bin/dkvsrv --config dkvsrv.yaml --listen-addr 127.0.0.1:8080
+
+$ ./bin/dkvctl --help # Prints the entire set of supported commands
+$ ./bin/dkvctl -a 127.0.0.1:8080 -set foo bar
+$ ./bin/dkvctl -a 127.0.0.1:8080 -get foo
 bar
-$ ./bin/dkvctl -dkvAddr 127.0.0.1:8080 -set hello world
-$ ./bin/dkvctl -dkvAddr 127.0.0.1:8080 -get hello
+$ ./bin/dkvctl -a 127.0.0.1:8080 -set hello world
+$ ./bin/dkvctl -a 127.0.0.1:8080 -get hello
 world
-$ ./bin/dkvctl -dkvAddr 127.0.0.1:8080 -del foo
-$ ./bin/dkvctl -dkvAddr 127.0.0.1:8080 -iter "*"
+$ ./bin/dkvctl -a 127.0.0.1:8080 -del foo
+$ ./bin/dkvctl -a 127.0.0.1:8080 -iter "*"
 hello => world
 ```
 
-### Launching the DKV server for synchronous replication
+## Launching the DKV server for synchronous replication
 
 This launch configuration allows for synchronously replicating changes to DKV keyspace
 on multiple instances spread across independently failing regions or availability
@@ -56,9 +53,12 @@ Under the hood, we use [Nexus](https://github.com/flipkart-incubator/nexus) to r
 keyspace mutations across multiple DKV instances using the RAFT consensus protocol.
 Currently, the `put` API automatically replicates changes when the request is handled
 by given DKV instance started in a special distributed mode (see below). However, `get`
-and `multiget` APIs targetting such an instance serve the data from its own local store.
-Hence such calls may or may not reflect the latest changes to the keyspace and hence are
-not *linearizable*. In the future, these APIs will be enhanced to support linearizability.
+and `multiget` APIs targetting such an instance serve the data from either from own local store, 
+or does a leased-based read depending on the linearizability level required.
+
+
+![image](https://user-images.githubusercontent.com/709368/188073049-6c23a9c0-b1c5-4dca-a933-214592eda6fa.png)
+
 
 Assuming you have 3 availability zones, run the following 3 commands one in every zone
 in order to setup these instances for synchronous replication.
@@ -122,7 +122,19 @@ $ ./bin/dkvsrv --config dkvsrv.yaml \
     --nexus-cluster-url "http://127.0.0.1:9021,http://127.0.0.1:9022,http://127.0.0.1:9023"
 ```
 
-Add a fourth node to the above 3 node cluster:
+Run some operations on this cluster:
+
+```bash
+$ ./bin/dkvctl -a 127.0.0.1:9081 -set foo bar
+$ ./bin/dkvctl -a 127.0.0.1:9082 -get foo
+bar
+$ ./bin/dkvctl -a 127.0.0.1:9083 -set hello world
+$ ./bin/dkvctl -a 127.0.0.1:9081 -get hello
+world
+```
+
+
+We can also add a fourth node dynamically to the above 3 node cluster:
 ```bash
 $ ./bin/dkvsrv --config dkvsrv.yaml \
     --db-folder /tmp/dkvsrv/n4 \
@@ -154,7 +166,21 @@ to an identical state which is often referred to as _strong eventual consistency
 Such a configuration is typically deployed on applications where the typical number
 of reads far exceed the number of writes.
 
-First launch the DKV master node using the RocksDB engine with this command:
+However for this topology to be fault tolerant and continue to run even when a master 
+node becomes unreachable, we run a quorm of master, and then allow the slaves to 
+autodiscover the available masters and choose any of them. This is done using the 
+discovery service which keep tracks of the entire cluster at any point in time.
+
+
+First lets lauch the discover nodes
+```bash
+$ ./bin/dkvsrv --config dkvsrv.yaml \
+    --db-folder <folder_name> \
+    --listen-addr <host:port> \
+    --role discovery
+```
+
+Then launch the DKV master node using the RocksDB engine with this command:
 ```bash
 $ ./bin/dkvsrv --config dkvsrv.yaml \
     --db-folder <folder_name> \
@@ -198,12 +224,4 @@ $ ./bin/dkvsrv --config dkvsrv.yaml \
 
 This mode may provide better performance for reads and is also useful for deployments
 that are cache-like having optional durability requirements.
-
-## Testing
-
-The automated test-suite can be run using the following command
-
-```bash
-$ make test
-```
  
