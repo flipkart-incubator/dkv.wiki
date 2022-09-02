@@ -31,9 +31,7 @@ brew style --fix rocksdb.rb
 brew install -s rocksdb.rb
 ```
 
-
-
-### Building DKV
+### Compiling
 
 ```bash
 $ git clone https://github.com/flipkart-incubator/dkv
