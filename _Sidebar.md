@@ -1,10 +1,10 @@
 Table Of Contents
-* [[Running dkv]]
-* [[Building dkv]]
-* [[Networking]]
 * [[Motivation, Needs]]
 * [[Data, Design Principles]]
 * [[Design]]
+* [[Building dkv]]
+* [[Running dkv]]
+* [[Networking]]
 * [[Runtime guarantees]]
 * [[Observability]]
 * [[Benchmarks]]
