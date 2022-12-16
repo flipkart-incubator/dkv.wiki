@@ -13,4 +13,4 @@ dkv is designed with following principles, capabilities:
 
 The below diagram depicts a cluster setup across 2 DCs simulating 3 availability zones that supports Linearizable, Sequential consistent reads . Also demonstrates data replication within a DC using the CDC(Change Data Capture) mechanism to support scaling of data reads offering Eventual consistency.
 
-<img src="https://github.com/flipkart-incubator/dkv/raw/master/docs/design.png">
+![design](https://user-images.githubusercontent.com/709368/208059023-8ded2386-43dd-4ca4-af4f-a38ea9ebf8e5.png)
